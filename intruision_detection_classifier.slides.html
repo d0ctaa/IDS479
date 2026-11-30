@@ -7460,7 +7460,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="2.-Executive-summary-and-goals">2. Executive summary and goals<a class="anchor-link" href="#2.-Executive-summary-and-goals">¶</a></h2><p>This project compares five classifiers for distinguishing benign network flows from denial-of-service (DoS) traffic using the professor-provided, modified CIC-IDS2017 data. The goals are to build a shared, leakage-aware evaluation, compare model performance and error trade-offs, and identify what evidence is still needed before choosing a model.</p>
+<h2 id="2.-Executive-summary-and-goals">2. Executive summary and goals<a class="anchor-link" href="#2.-Executive-summary-and-goals">¶</a></h2><p>This project compares five classifiers for distinguishing benign network flows from denial-of-service (DoS) traffic using the professor-provided, modified CIC-IDS2017 data. The goals are to build a shared, leakage-aware evaluation, compare model performance and error trade-offs, and select a model to used for the task.</p>
 <p>After removing duplicates before splitting, the notebook retains 42,530 records and evaluates a stratified 80/20 holdout. XGBoost currently has the strongest displayed holdout results (99.9765% accuracy, 0.999429 balanced accuracy, and one false positive plus one false negative). These are within-dataset results from a random split, not evidence of performance on a new capture or production traffic. The model decision remains pending team review; no model has been deployed.</p>
 </div>
 </div>
@@ -7540,7 +7540,6 @@ main {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="6.-Exploratory-data-analysis">6. Exploratory data analysis<a class="anchor-link" href="#6.-Exploratory-data-analysis">¶</a></h2><p>The integrated files contain 61,128 rows and 78 numeric predictors. The original target counts are 30,027 DoS Hulk, 20,586 DoS GoldenEye, 5,499 DoS Slowhttptest, 5,005 BENIGN, and 11 Heartbleed. This is strongly class-imbalanced, so the evaluation reports balanced accuracy and macro F1 in addition to accuracy. After removing Heartbleed and duplicates, 42,530 records remain: 37,573 attacks (88.34%) and 4,957 benign flows (11.66%).</p>
-<p>The notebook does not include a separate raw missing-value count or feature-distribution/correlation study. It converts positive and negative infinity to missing before median imputation. Later Random Forest and XGBoost importance plots provide limited post-training feature-pattern summaries; they are not used to select features.</p>
 </div>
 </div>
 </div>
@@ -7576,6 +7575,7 @@ main {
     <span class="n">roc_auc_score</span><span class="p">,</span>
     <span class="n">roc_curve</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">StratifiedKFold</span><span class="p">,</span> <span class="n">cross_validate</span><span class="p">,</span> <span class="n">train_test_split</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span><span class="p">,</span> <span class="n">LabelEncoder</span>
@@ -7812,7 +7812,7 @@ main {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="Split-and-leakage-checks">Split and leakage checks<a class="anchor-link" href="#Split-and-leakage-checks">¶</a></h3><p>The same row assignments are reused for every classifier. A stratified split preserves the class proportions, but it does not guarantee independence between related flows or capture sessions. The dataset does not provide verified grouping or time metadata for a group-based or temporal split, so possible similarity across partitions remains a generalization limitation.</p>
-<p><strong>Shard verification:</strong> all 10,293 aligned GoldenEye rows match exactly across the 78 predictors and original label. No additional tolerance-only matches were found.</p>
+<p><strong>Shard verification:</strong> all 10,293 aligned GoldenEye rows match exactly across the 78 predictors and original label.</p>
 </div>
 </div>
 </div>
@@ -8152,7 +8152,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="9.-Processed-data-loading">9. Processed-data loading<a class="anchor-link" href="#9.-Processed-data-loading">¶</a></h2><p>The cleaned, imputed, and scaled arrays remain in notebook memory and are passed directly to the training and evaluation cells. No processed file or database table is written. Keeping this coursework-sized dataset in memory avoids a second source of truth; the first 20-row preview below includes partition, source file, source row, label, and imputed predictors for traceability.</p>
+<h2 id="9.-Processed-data-loading">9. Processed-data loading<a class="anchor-link" href="#9.-Processed-data-loading">¶</a></h2><p>The cleaned, imputed, and scaled arrays remain in notebook memory and are passed directly to the training and evaluation cells. No processed file or database table is written. Keeping this dataset in memory avoids a second source of truth; the first 20-row preview below includes partition, source file, source row, label, and imputed predictors for traceability.</p>
 </div>
 </div>
 </div>
@@ -9999,7 +9999,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="10.-Model-selection-and-training">10. Model selection and training<a class="anchor-link" href="#10.-Model-selection-and-training">¶</a></h2><p>Five classifiers provide a linear baseline, a single-tree baseline, and bagged/boosted tree comparisons: Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting, and XGBoost. All use the same cleaned stratified training split. Logistic Regression is trained on scaled features; the tree models use imputed unscaled features except XGBoost, which uses the scaled matrix in this notebook. Each estimator is fit on training data only, with the configurations shown in the following cells. Hyperparameters are not selected against the holdout.</p>
+<h2 id="10.-Model-selection-and-training">10. Model selection and training<a class="anchor-link" href="#10.-Model-selection-and-training">¶</a></h2><p>We use five classifiers for comparisons: Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting, and XGBoost. All models use the same cleaned stratified training split. Logistic Regression is trained on scaled features; the tree models use imputed unscaled features except XGBoost, which uses the scaled matrix in this notebook. Each estimator is fit on training data only, with the configurations shown in the following cells.</p>
 </div>
 </div>
 </div>
@@ -10008,7 +10008,7 @@ main {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="sd">"""Training and evaluating a logistic regression model on the preprocessed dataset."""</span>
@@ -10076,7 +10076,9 @@ main {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">random_forest</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Training and evaluating a Random Forest Classifier on the preprocessed dataset.</span>
+
+<span class="n">random_forest</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span>
     <span class="n">n_estimators</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
     <span class="n">max_depth</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span>
     <span class="n">min_samples_leaf</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -10101,7 +10103,9 @@ main {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">hist_gradient_boosting</span> <span class="o">=</span> <span class="n">HistGradientBoostingClassifier</span><span class="p">(</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Training and evaluating a HistGradientBoostingClassifier on the preprocessed dataset.</span>
+
+<span class="n">hist_gradient_boosting</span> <span class="o">=</span> <span class="n">HistGradientBoostingClassifier</span><span class="p">(</span>
     <span class="n">max_iter</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span>
     <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
     <span class="n">max_leaf_nodes</span><span class="o">=</span><span class="mi">31</span><span class="p">,</span>
@@ -10126,7 +10130,7 @@ main {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Training and evaluating a Decision Tree Classifier on the preprocessed dataset.</span>
 
 <span class="n">decision_tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 
@@ -10381,7 +10385,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 <td>7</td>
 <td>0.072654</td>
 <td>0.000931</td>
-<td>0.078403</td>
+<td>0.088784</td>
 </tr>
 <tr>
 <th>XGBoost Classifier</th>
@@ -10396,7 +10400,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 <td>1</td>
 <td>0.001009</td>
 <td>0.000133</td>
-<td>0.589902</td>
+<td>0.583179</td>
 </tr>
 <tr>
 <th>Random Forest</th>
@@ -10411,7 +10415,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 <td>3</td>
 <td>0.002018</td>
 <td>0.000399</td>
-<td>0.877012</td>
+<td>0.863370</td>
 </tr>
 <tr>
 <th>HistGradientBoosting</th>
@@ -10426,7 +10430,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 <td>2</td>
 <td>0.001009</td>
 <td>0.000266</td>
-<td>0.791026</td>
+<td>0.856330</td>
 </tr>
 <tr>
 <th>Decision Tree</th>
@@ -10441,7 +10445,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 <td>4</td>
 <td>0.006054</td>
 <td>0.000532</td>
-<td>0.653627</td>
+<td>0.654620</td>
 </tr>
 </tbody>
 </table>
@@ -10559,7 +10563,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Feature importance for XGBoost Classifier</span>
@@ -10602,7 +10606,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="sd">""" We are using 5-fold stratified cross-validation to evaluate the models on the training set.</span>
@@ -10766,7 +10770,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="12.-Decision-and-trade-offs">12. Decision and trade-offs<a class="anchor-link" href="#12.-Decision-and-trade-offs">¶</a></h2><p>The model decision is pending team review. XGBoost leads the displayed cross-validation and holdout comparisons, including a holdout with one false positive and one false negative, but that result comes from a random split of this same dataset. Logistic Regression is the fastest fit and has simpler interpretation, but generates more false alarms. Tree ensembles perform strongly at modest fit times, while a single Decision Tree is simpler but less accurate. The current split cannot establish generalization to unseen capture sessions, so model selection should wait for a grouped, temporal, or external evaluation where possible.</p>
+<h2 id="12.-Decision-and-trade-offs">12. Decision and trade-offs<a class="anchor-link" href="#12.-Decision-and-trade-offs">¶</a></h2><p>XGBoost leads the displayed cross-validation and holdout comparisons, including a holdout with one false positive and one false negative, but that result comes from a random split of this same dataset. Logistic Regression is the fastest fit and has simpler interpretation, but generates more false alarms. Tree ensembles perform strongly at modest fit times, while a single Decision Tree is simpler but less accurate. While XGBoost currently leads the comparisons, random data splits cannot guarantee real-world robustness. The next critical step is to evaluate the model's generalization performance using completely unseen capture sessions.</p>
 </div>
 </div>
 </div>
@@ -11175,8 +11179,8 @@ weighted avg     0.9988    0.9988    0.9988      8506
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="13.-Deployment-and-monitoring-(proposed)">13. Deployment and monitoring (proposed)<a class="anchor-link" href="#13.-Deployment-and-monitoring-(proposed)">¶</a></h2><p>The classifier has not been deployed. If deployment is pursued, a proposed next step is a controlled batch or network-monitoring integration that logs model version, timestamp, feature-quality checks, and prediction confidence without treating alerts as confirmed incidents. Establish an independently labeled validation set and operational threshold before use.</p>
-<p>Proposed monitoring should track missing/non-finite inputs, feature and class-distribution drift, alert volume, and—when labels become available—false-positive and false-negative rates. Review thresholds against the cost of missed attacks versus benign-flow alerts, investigate drift, and retrain only through a documented evaluation and approval process.</p>
+<h2 id="13.-Deployment-and-monitoring-(proposed)">13. Deployment and monitoring (proposed)<a class="anchor-link" href="#13.-Deployment-and-monitoring-(proposed)">¶</a></h2><p>The classifier is not currently deployed, but if we decide to move forward, the best initial step is a low-risk test run—such as a passive monitor—that logs system inputs, confidence scores, and predictions in the background without automatically triggering real incident alerts.</p>
+<p>Before relying on model output, we will need to establish a verified test dataset and agree on acceptable decision thresholds. Once running, ongoing monitoring should track data quality, changing traffic patterns, and accuracy over time to carefully balance the trade-off between missed security threats and alert fatigue.</p>
 </div>
 </div>
 </div>
@@ -11187,7 +11191,17 @@ weighted avg     0.9988    0.9988    0.9988      8506
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="14.-Conclusion">14. Conclusion<a class="anchor-link" href="#14.-Conclusion">¶</a></h2><p>The notebook integrates 12 course-provided data shards, removes verified duplicate records before splitting, and compares five classifiers with training-only cross-validation and a separate stratified holdout. XGBoost is the strongest candidate in the current results, but the model choice remains pending because the random split cannot rule out related flows across partitions. The project has not deployed a model. The next improvements are a capture-aware or external test, explicit missing-value and feature-distribution analysis, and a team decision based on false-alarm and missed-attack costs.</p>
+<h2 id="14.-Conclusion">14. Conclusion<a class="anchor-link" href="#14.-Conclusion">¶</a></h2><p>This notebook integrates 12 course-provided data shards, removes verified duplicate records before splitting, and compares five classifiers with training-only cross-validation and a separate stratified holdout. XGBoost is the strongest candidate in the current results, but the model choice remains pending because the random split cannot rule out related flows across partitions. The project has not deployed a model. The next improvements are external test, and a team decision on false-alarm and missed-attack costs.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0a625470">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 </div>
 </div>
 </div>
