@@ -7461,7 +7461,7 @@ main {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2.-Executive-summary-and-goals">2. Executive summary and goals<a class="anchor-link" href="#2.-Executive-summary-and-goals">¶</a></h2><p>This project compares five classifiers for distinguishing benign network flows from denial-of-service (DoS) traffic using the professor-provided, modified CIC-IDS2017 data. The goals are to build a shared, leakage-aware evaluation, compare model performance and error trade-offs, and select a model to used for the task.</p>
-<p>After removing duplicates before splitting, the notebook retains 42,530 records and evaluates a stratified 80/20 holdout. XGBoost currently has the strongest displayed holdout results (99.9765% accuracy, 0.999429 balanced accuracy, and one false positive plus one false negative). These are within-dataset results from a random split, not evidence of performance on a new capture or production traffic. The model decision remains pending team review; no model has been deployed.</p>
+<p>After removing duplicates before splitting, we retain 42,530 records and evaluate a stratified 80/20 holdout. XGBoost currently has the strongest displayed holdout results (99.9765% accuracy, 0.999429 balanced accuracy, and one false positive plus one false negative). These are within-dataset results from a random split, not evidence of performance on a new capture or production traffic. Our model decision remains pending team review; we have not deployed a model.</p>
 </div>
 </div>
 </div>
@@ -7516,8 +7516,8 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-ETL:-extract,-transform,-load">4. ETL: extract, transform, load<a class="anchor-link" href="#4.-ETL:-extract,-transform,-load">¶</a></h2><p>The 12 course-provided files are staged locally in <code>data/</code>; the notebook reads them, aligns their 79 columns, and combines them while retaining source-file and row-position provenance outside the predictors. It excludes the 11 Heartbleed records, maps the three observed DoS labels to <code>attack</code>, verifies the schema and labels, removes exact duplicate feature-and-label rows, normalizes infinities to missing values, and checks for conflicting labels. The confirmed duplicate pair <code>ids_8.parquet</code>/<code>ids_9.json</code> is handled using the Parquet representation.</p>
-<p>There is no separate ETL service, database, or processed-data storage step in this project: extraction and transformation run in the notebook, and the resulting tables remain in memory. The notebook reports 18,585 exact removals and two additional duplicates after infinity normalization.</p>
+<h2 id="4.-ETL:-extract,-transform,-load">4. ETL: extract, transform, load<a class="anchor-link" href="#4.-ETL:-extract,-transform,-load">¶</a></h2><p>We stage the 12 course-provided files locally in <code>data/</code>, read them, align their 79 columns, and combine them while retaining source-file and row-position provenance outside the predictors. We exclude the 11 Heartbleed records, map the three observed DoS labels to <code>attack</code>, verify the schema and labels, remove exact duplicate feature-and-label rows, normalize infinities to missing values, and check for conflicting labels. For the confirmed duplicate pair <code>ids_8.parquet</code>/<code>ids_9.json</code>, we keep the Parquet representation.</p>
+<p>We do not use a separate ETL service, database, or processed-data storage step: we extract and transform the data in our notebook, keeping the resulting tables in memory. We remove 18,585 exact duplicates and two additional duplicates after infinity normalization.</p>
 </div>
 </div>
 </div>
@@ -7528,7 +7528,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="5.-Reading-data">5. Reading data<a class="anchor-link" href="#5.-Reading-data">¶</a></h2><p>Pandas loads CSV files with <code>read_csv</code>, newline-delimited JSON with <code>read_json(lines=True, precise_float=True)</code>, and Parquet files with <code>read_parquet</code>. The notebook checks that every shard has the same unique column names, restores a consistent column order, and concatenates the shards into one DataFrame. This is suitable for the course-sized dataset and preserves its row provenance for duplicate checks. The target is <code> Label</code>; the 78 remaining numeric columns are the predictors.</p>
+<h2 id="5.-Reading-data">5. Reading data<a class="anchor-link" href="#5.-Reading-data">¶</a></h2><p>We use Pandas to load CSV files with <code>read_csv</code>, newline-delimited JSON with <code>read_json(lines=True, precise_float=True)</code>, and Parquet files with <code>read_parquet</code>. We check that every shard has the same unique column names, restore a consistent column order, and concatenate the shards into one DataFrame. This is suitable for our course-sized dataset and preserves row provenance for duplicate checks. The target is <code> Label</code>; the 78 remaining numeric columns are our predictors.</p>
 </div>
 </div>
 </div>
@@ -7688,7 +7688,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="7.-Preprocessing">7. Preprocessing<a class="anchor-link" href="#7.-Preprocessing">¶</a></h2><p>Duplicates are removed before the train/test split. The notebook verifies all 10,293 corresponding records in <code>ids_8.parquet</code> and <code>ids_9.json</code> match across features and labels, then keeps the Parquet copy. It also removes exact feature-and-label duplicates across the integrated data, normalizes infinities to missing values, and verifies that no identical feature vector has conflicting labels.</p>
+<h2 id="7.-Preprocessing">7. Preprocessing<a class="anchor-link" href="#7.-Preprocessing">¶</a></h2><p>We remove duplicates before the train/test split. We verify that all 10,293 corresponding records in <code>ids_8.parquet</code> and <code>ids_9.json</code> match across features and labels, then keep the Parquet copy. We also remove exact feature-and-label duplicates across the integrated data, normalize infinities to missing values, and verify that no identical feature vector has conflicting labels.</p>
 <p>The cleaned observations are divided once using a stratified 80/20 split with seed 42. The median imputer is fit only on training data and then applied to both partitions. The scaler is likewise fit on the imputed training data and transformed onto test data. Label encoding for XGBoost is fit on <code>y_train</code> only. Duplicate checks report zero matching records between train and test before and after imputation. Cross-validation below uses pipelines so every fold fits its own imputer and scaler on that fold's training portion.</p>
 </div>
 </div>
@@ -8141,7 +8141,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="8.-Feature-engineering">8. Feature engineering<a class="anchor-link" href="#8.-Feature-engineering">¶</a></h2><p>The 78 numeric flow features are kept as provided; the notebook does not perform feature extraction, feature selection, or dimensionality reduction. Missing values are median-imputed. Standard scaling is fit on training data for Logistic Regression and is also passed to XGBoost for a shared preprocessing path, although tree models generally do not require scaling. Random Forest and XGBoost feature-importance plots are descriptive checks only; they do not drive feature removal.</p>
+<h2 id="8.-Feature-engineering">8. Feature engineering<a class="anchor-link" href="#8.-Feature-engineering">¶</a></h2><p>We keep the 78 numeric flow features as provided and do not perform feature extraction, feature selection, or dimensionality reduction. We median-impute missing values. We fit standard scaling on training data for Logistic Regression and also pass scaled features to XGBoost for a shared preprocessing path, although tree models generally do not require scaling. We use Random Forest and XGBoost feature-importance plots as descriptive checks only, not to decide which features to remove.</p>
 </div>
 </div>
 </div>
@@ -8152,7 +8152,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="9.-Processed-data-loading">9. Processed-data loading<a class="anchor-link" href="#9.-Processed-data-loading">¶</a></h2><p>The cleaned, imputed, and scaled arrays remain in notebook memory and are passed directly to the training and evaluation cells. No processed file or database table is written. Keeping this dataset in memory avoids a second source of truth; the first 20-row preview below includes partition, source file, source row, label, and imputed predictors for traceability.</p>
+<h2 id="9.-Processed-data-loading">9. Processed-data loading<a class="anchor-link" href="#9.-Processed-data-loading">¶</a></h2><p>We keep the cleaned, imputed, and scaled arrays in memory and pass them directly to our training and evaluation cells. We do not write a processed file or database table. Keeping this dataset in memory avoids a second source of truth; our first 20-row preview below includes partition, source file, source row, label, and imputed predictors for traceability.</p>
 </div>
 </div>
 </div>
@@ -9999,7 +9999,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="10.-Model-selection-and-training">10. Model selection and training<a class="anchor-link" href="#10.-Model-selection-and-training">¶</a></h2><p>We use five classifiers for comparisons: Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting, and XGBoost. All models use the same cleaned stratified training split. Logistic Regression is trained on scaled features; the tree models use imputed unscaled features except XGBoost, which uses the scaled matrix in this notebook. Each estimator is fit on training data only, with the configurations shown in the following cells.</p>
+<h2 id="10.-Model-selection-and-training">10. Model selection and training<a class="anchor-link" href="#10.-Model-selection-and-training">¶</a></h2><p>We use five classifiers for comparison: Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting, and XGBoost. All models use the same cleaned stratified training split. We train Logistic Regression on scaled features and the tree models on imputed unscaled features, except XGBoost, for which we use the scaled matrix. We fit each estimator on training data only, using the configurations shown in the following cells.</p>
 </div>
 </div>
 </div>
@@ -10151,7 +10151,7 @@ main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="11.-Model-evaluation">11. Model evaluation<a class="anchor-link" href="#11.-Model-evaluation">¶</a></h2><p>The notebook reports training-only cross-validation separately from final holdout-test results. Holdout predictions are generated on the untouched 20% test partition after all fitting and preprocessing. Metrics use <code>attack</code> as positive; a false positive is a benign flow flagged as an attack, and a false negative is an attack classified as benign. Confusion matrices show the error counts; ROC-AUC uses attack probabilities.</p>
+<h2 id="11.-Model-evaluation">11. Model evaluation<a class="anchor-link" href="#11.-Model-evaluation">¶</a></h2><p>We report training-only cross-validation separately from final holdout-test results. We generate holdout predictions on the untouched 20% test partition after fitting and preprocessing. We treat <code>attack</code> as the positive class; a false positive is a benign flow we flag as an attack, and a false negative is an attack we classify as benign. Confusion matrices show the error counts, and ROC-AUC uses attack probabilities.</p>
 </div>
 </div>
 </div>
@@ -11167,7 +11167,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Interpretation-of-current-results">Interpretation of current results<a class="anchor-link" href="#Interpretation-of-current-results">¶</a></h3><p>XGBoost has the highest displayed holdout balanced accuracy (0.999429), macro F1 (0.999429), and ROC-AUC (0.999995), with one false positive and one false negative among 8,506 test records. The training-only cross-validation table also places it near the top across the reported metrics. These very high scores may reflect repeated or closely related flow patterns beyond the exact duplicates checked; the notebook lacks capture/session identifiers to rule that out.</p>
+<h3 id="Interpretation-of-current-results">Interpretation of current results<a class="anchor-link" href="#Interpretation-of-current-results">¶</a></h3><p>XGBoost has the highest displayed holdout balanced accuracy (0.999429), macro F1 (0.999429), and ROC-AUC (0.999995), with one false positive and one false negative among 8,506 test records. Our training-only cross-validation table also places it near the top across the reported metrics. These very high scores may reflect repeated or closely related flow patterns beyond the exact duplicates we checked; we do not have capture/session identifiers to rule that out.</p>
 <p>Historical Phase 2 comparisons are context only: they used a different split and contained exact train/test duplicates. Score changes cannot be attributed to deduplication alone, and the cleaned random split still does not establish performance on new captures or production traffic.</p>
 </div>
 </div>
@@ -11191,7 +11191,7 @@ weighted avg     0.9988    0.9988    0.9988      8506
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="14.-Conclusion">14. Conclusion<a class="anchor-link" href="#14.-Conclusion">¶</a></h2><p>This notebook integrates 12 course-provided data shards, removes verified duplicate records before splitting, and compares five classifiers with training-only cross-validation and a separate stratified holdout. XGBoost is the strongest candidate in the current results, but the model choice remains pending because the random split cannot rule out related flows across partitions. The project has not deployed a model. The next improvements are external test, and a team decision on false-alarm and missed-attack costs.</p>
+<h2 id="14.-Conclusion">14. Conclusion<a class="anchor-link" href="#14.-Conclusion">¶</a></h2><p>We integrate 12 course-provided data shards, remove verified duplicate records before splitting, and compare five classifiers with training-only cross-validation and a separate stratified holdout. XGBoost is the strongest candidate in our current results, but our model choice remains pending because the random split cannot rule out related flows across partitions. We have not deployed a model. Our next improvements are an external test and a team decision based on false-alarm and missed-attack costs.</p>
 </div>
 </div>
 </div>
